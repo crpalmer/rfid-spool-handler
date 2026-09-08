@@ -1,15 +1,26 @@
-from machine import UART, Pin
+from machine import UART, Pin, PWM
 from pn532.uart import PN532_UART as PN532
 import asyncio
 import json
 import sys
+import time
 
 from controller import controller
 
 class RFIDReader:
-    def __init__(self, tx, rx):
+    def __init__(self, tx, rx, buzzer):
         self._uart = UART(0, tx=tx, rx=rx, baudrate=115200)
         self._pn = PN532(self._uart, debug=False) #, reset=reset)
+        self._buzzer = PWM(buzzer)
+
+    async def _positive_sound(self, duration_ms=2000):
+        self._buzzer.duty_u16(32768)
+        self._buzzer.freq(523)
+        await asyncio.sleep_ms(90)
+        self._buzzer.freq(659)
+        await asyncio.sleep_ms(275)
+        self._buzzer.freq(0)
+        self._buzzer.duty_u16(0)
 
     def run(self):
         asyncio.create_task(self._task())
@@ -55,9 +66,10 @@ class RFIDReader:
         rfid_busy = False
         while True:
             if rfid_busy:
-                rfid_busy = await self.is_present_async(30000)
+                rfid_busy = (await self.is_present_async(500) != True)
             elif await self.is_present_async(30000):
                 spool = await self.read_tag_async()
                 if spool is not None:
                     controller.record_rfid_read(spool)
+                    await self._positive_sound()
                     rfid_busy = True
