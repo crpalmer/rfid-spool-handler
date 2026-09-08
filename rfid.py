@@ -21,14 +21,6 @@ class RFIDReader:
             print(f"RFID is present test failed: {e}")
             return False
 
-    async def get_tag_blocking_async(self):
-        while True:
-            while not await self.is_present(30000):
-                pass
-            tag = await self._read_tag_async()
-            if tag != None:
-                return tag
-
     async def read_tag_async(self):
         try:
             data = bytearray()
