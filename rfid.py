@@ -33,6 +33,9 @@ class RFIDReader:
                 block_num += 1
                 done = False
 
+            if len(data) < 50:
+                return
+
             record = data[2:(2+data[1])]
             tnf = record[0] & 0x07
             type_len = record[1]
