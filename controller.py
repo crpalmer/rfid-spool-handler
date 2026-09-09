@@ -117,7 +117,7 @@ class Controller:
             self._model.add_transient_error(f"IP address {printer["ip"]} already exists")
         else:
             id = self._model.add_printer(printer)
-            self._printers[id] = self.Printer(self._model, self, id, printer)
+            self._printers[id] = self.Printer(self._model, self, id)
 
     def update_printer(self, id, printer):
         self._model.update_printer(id, printer)
