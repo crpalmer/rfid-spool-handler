@@ -37,7 +37,6 @@ class RFIDReader:
             return False
 
     async def read_tag_async(self):
-        print("read_tag_async")
         try:
             data = bytearray()
             block_num = 4
@@ -73,7 +72,6 @@ class RFIDReader:
             return None
 
     async def _task(self):
-        await self._positive_sound()
         rfid_busy = False
         start = time.ticks_ms()
         while True:

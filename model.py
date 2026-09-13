@@ -74,7 +74,6 @@ class Model:
 
     def record_rfid_read(self, spool):
         self.spool.ready(spool)
-        print(f"queued new spool: {self.spool}")
 
     def get_ams(self, printer_id):
         return self.printer_ams.get(printer_id, {})
