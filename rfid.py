@@ -72,10 +72,12 @@ class RFIDReader:
             return None
 
     async def _task(self):
+        await self._positive_sound()
         rfid_busy = False
+        start = time.ticks_ms()
         while True:
             if rfid_busy:
-                rfid_busy = (await self.is_present_async(500) != True)
+                rfid_busy = await self.is_present_async(500)
             elif await self.is_present_async(30000):
                 spool = await self.read_tag_async()
                 if spool is not None:
