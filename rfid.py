@@ -41,7 +41,12 @@ class RFIDReader:
             data = bytearray()
             block_num = 4
             while True:
-                block = await self._pn.ntag2xx_read_block_async(block_num)
+                try:
+                    block = await self._pn.ntag2xx_read_block_async(block_num, timeout=30000)
+                except Exception as e:
+                    print(f"Failed to read data: {e}")
+                    sys.print_exception(e)
+                    return None
                 if block is None:
                     break
                 data += block
