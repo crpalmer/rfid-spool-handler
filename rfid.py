@@ -37,6 +37,7 @@ class RFIDReader:
             return False
 
     async def read_tag_async(self):
+        print("read_tag_async")
         try:
             data = bytearray()
             block_num = 4
@@ -47,7 +48,7 @@ class RFIDReader:
                     print(f"Failed to read data: {e}")
                     sys.print_exception(e)
                     return None
-                if block is None:
+                if block is None or not(any(block)):
                     break
                 data += block
                 block_num += 1
