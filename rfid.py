@@ -13,14 +13,18 @@ class RFIDReader:
         self._pn = PN532(self._uart, debug=False) #, reset=reset)
         self._buzzer = PWM(buzzer)
 
-    async def _positive_sound(self, duration_ms=2000):
+    async def _tone(self, freq, ms, ms_quiet = 0):
         self._buzzer.duty_u16(32768)
-        self._buzzer.freq(523)
-        await asyncio.sleep_ms(90)
-        self._buzzer.freq(659)
-        await asyncio.sleep_ms(275)
-        self._buzzer.freq(0)
+        self._buzzer.freq(freq)
+        await asyncio.sleep_ms(ms)
         self._buzzer.duty_u16(0)
+        if ms_quiet > 0:
+            await asyncio.sleep_ms(ms_quiet)
+        
+    async def _positive_sound(self):
+        await self._tone(523, 100, 50)
+        await self._tone(659, 100, 50)
+        await self._tone(784, 100)
 
     def run(self):
         asyncio.create_task(self._task())
