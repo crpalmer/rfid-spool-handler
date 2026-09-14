@@ -1,6 +1,6 @@
 {% args id, model %}
 <html>
-{% include "head.partial" %}
+{% include "head.tpl" %}
 <body>
 {% include "body-start.tpl" 'printer', model %}
     <h1>Edit Printer</h1>

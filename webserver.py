@@ -1,4 +1,4 @@
-from microdot.microdot import Microdot, Request, Response
+from microdot.microdot import Microdot, Request, Response, send_file
 from microdot.utemplate import Template
 from controller import controller
 
@@ -26,6 +26,10 @@ def form_to_json(request, keys, data):
                 changed = True
                 data[key] = value
     return changed
+
+@app.route('/css/chota.css')
+async def chota_css(request):
+    return send_file('css/chota.css')
 
 @app.route('/')
 async def index(request):

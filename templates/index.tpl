@@ -1,6 +1,6 @@
 {% args model %}
 <html>
-{% include "head.partial" %}
+{% include "head.tpl" %}
     <body>
 {% include "body-start.tpl" '/', model %}
         <h1>Status</h1>

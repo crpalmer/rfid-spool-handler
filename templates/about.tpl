@@ -1,6 +1,6 @@
 {% args model %}
 <html>
-{% include "head.partial" %}
+{% include "head.tpl" %}
     <body>
 {% include "body-start.tpl" 'about', model %}
         <h1>About</h1>
