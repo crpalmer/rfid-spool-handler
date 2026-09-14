@@ -57,6 +57,17 @@ class Model:
             data = default
         return data
 
+    def get_backup(self):
+        return { "filament": self.filament, "printers": self.printers, "wifi": self.wifi }
+
+    def restore_backup(self, data):
+        with open("data/filament.json", "w") as f:
+            json.dump(data["filament"], f)
+        with open("data/printers.json", "w") as f:
+            json.dump(data["printers"], f)
+        with open("data/wifi.json", "w") as f:
+            json.dump(data["wifi"], f)
+
     def set_filament(self, filament):
         self.filament = filament
         with open("data/filament.json", "w") as f:

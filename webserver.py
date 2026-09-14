@@ -1,4 +1,4 @@
-from microdot.microdot import Microdot, Response
+from microdot.microdot import Microdot, Request, Response
 from microdot.utemplate import Template
 from controller import controller
 
@@ -9,6 +9,7 @@ import machine
 import os
 
 Response.default_content_type = 'text/html'
+Request.max_content_length = 10*1024*1024
 app = Microdot()
 
 filament_args = [ "filament_id", "brand", "type", "subtype", "color_hex", "td", "min_temp", "max_temp", "bed_min_temp", "bed_max_temp" ]
@@ -103,6 +104,26 @@ async def wifi_config(request):
     if form_to_json(request, [ "ssid", "password", "hostname" ], wifi):
         controller.set_wifi_config(wifi)
     return Template('wifi.tpl').render(controller.get_model())
+
+@app.route('/about')
+async def about(request):
+    return Template('about.tpl').render(controller.get_model())
+
+@app.route('/backup')
+async def backup(request):
+    backup = controller.get_backup()
+    return Response(backup, headers={'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="backup.json"'
+})
+
+@app.route('/restore', methods=[ 'POST' ])
+async def restore(request):
+    size = int(request.headers['Content-Length'])
+    if size <= Request.max_body_length:
+        backup = json.loads(request.body)
+    else:
+        backup = json.loads(request.stream.read(size))
+    controller.restore_backup(backup)
+    return Response.redirect('/about')
 
 @app.after_request
 def gc_collect(request, response):

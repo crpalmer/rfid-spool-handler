@@ -62,6 +62,13 @@ class Controller:
         self._model = Model()
         self._printers = {}
 
+    def get_backup(self):
+        return self._model.get_backup()
+
+    def restore_backup(self, data):
+        self._model.restore_backup(data)
+        asyncio.create_task(self._restart_task())
+
     def set_filament(self, filament):
         self._model.set_filament(filament)
 
@@ -135,7 +142,7 @@ class Controller:
         
     async def _restart_task(self):
         await asyncio.sleep(2)
-        machine.reset()
+        machine.soft_reset()
     
     def set_rfid_error(self, error):
         self._model.set_rfid_error(error)
