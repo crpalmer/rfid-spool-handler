@@ -11,7 +11,9 @@ async def main():
     web_server_start()
 
     try:
-        rfid_reader = RFIDReader(Pin(0), Pin(1), Pin(15, machine.Pin.OUT))
+        buzzer_power = Pin(3, machine.Pin.OUT)
+        buzzer_power.value(1)
+        rfid_reader = RFIDReader(Pin(0), Pin(1), Pin(2, machine.Pin.OUT))
         rfid_reader.run()
     except Exception as e:
         print(f"Failed to find RFID reader: {e}\nNO RFIDS WILL BE SCANNED DURING THIS RUN")
