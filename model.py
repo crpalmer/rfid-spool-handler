@@ -33,7 +33,8 @@ class Model:
         self.printer_ams = {}
         self.spool = SpoolToSend()
         self.new_spool_active_ms = 5*60*1000
-        self.last_filament_id = None
+        self.last_scanned_filament = {}
+        self.last_filament_id = ''
         self.mqtt_error = {}
         self.transient_error = None
         self.rfid_error = None
@@ -84,13 +85,17 @@ class Model:
             print(f"scheduled send: {self.spool}")
 
     def record_rfid_read(self, spool):
+        self.last_scanned_filament = spool
         self.spool.ready(spool)
 
     def get_ams(self, printer_id):
         return self.printer_ams.get(printer_id, {})
     
-    def get_filament(self):
-        return self.filament
+    def get_filament(self, id = None):
+        if id is None:
+            return self.filament
+        else:
+            return self.filament.get(id)
     
     def get_wifi(self):
         return self.wifi
@@ -106,6 +111,9 @@ class Model:
 
     def get_spool_to_send(self):
         return self.spool
+
+    def get_last_scanned_filament(self):
+        return self.last_scanned_filament
 
     def set_ams_tray(self, printer_id, ams_id, tray):
         if printer_id not in self.printer_ams:

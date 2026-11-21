@@ -1,5 +1,4 @@
-{% args action, model, id=None %}
-{% set f = model.get_filament().get(id, {}) %}
+{% args action, f, id=None %}
     <div class="form-container">
         <form action="{[action]}" method="post">
 {% if id is not None %}
