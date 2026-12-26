@@ -75,6 +75,7 @@ class RFIDReader:
     async def _task(self):
         rfid_busy = False
         start = time.ticks_ms()
+        await self._positive_sound()
         while True:
             try:
                 if rfid_busy:
