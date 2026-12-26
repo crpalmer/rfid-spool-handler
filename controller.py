@@ -51,12 +51,17 @@ class Controller:
 
         async def task(self):
             while True:
-                if self._state == self.CONFIGURED:
-                    await self.connect()
-                elif self._state == self.ACTIVE:                    
-                    await self.poll()
-                else:
-                    await asyncio.sleep_ms(100)
+                try:
+                    if self._state == self.CONFIGURED:
+                        await self.connect()
+                    elif self._state == self.ACTIVE:
+                        await self.poll()
+                    else:
+                        await asyncio.sleep_ms(1000)
+
+                except Exception as e:
+                    print("controller polling " + self._config["ip"] + " exception: ")
+                    sys.print_exception(e)
 
     def __init__(self):
         self._model = Model()
