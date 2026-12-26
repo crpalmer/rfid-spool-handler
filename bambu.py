@@ -50,14 +50,14 @@ class BambuMQTT:
         if key1 in spool:
             extra[key2] = transform(spool[key1])
 
-    def send_ams_filament_information(self, ams_id, tray_id, spool):
+    async def send_ams_filament_information(self, ams_id, tray_id, spool):
         extra = { "ams_id": ams_id, "tray_id": tray_id }
         self._spool_to_ams(extra, spool, "filament_id", "tray_info_idx")
         self._spool_to_ams(extra, spool, "color_hex", "tray_color", lambda color: color[:6] + "FF")
         self._spool_to_ams(extra, spool, "min_temp", "nozzle_temp_min", lambda s: int(s))
         self._spool_to_ams(extra, spool, "max_temp", "nozzle_temp_max", lambda s: int(s))
         self._spool_to_ams(extra, spool, "type", "tray_type")
-        self.make_request("print", "ams_filament_setting", extra, lambda data: print(data))
+        await self.make_request("print", "ams_filament_setting", extra, lambda data: print(data))
 
     def _handle_info(self, info):
         if "command" in info and info["command"] == "get_version":

@@ -97,16 +97,18 @@ class Controller:
     def get_spool_to_send(self):
         return self._model.get_spool_to_send()
 
-    def send_spool_if_ready(self):
+    async def send_spool_if_ready(self):
         spool = self.get_spool_to_send()
         if spool.is_scheduled():
-            print(f"Loading new spool information: {spool}")
             if "filament_id" not in spool.spool:
                 best_filament_id = self.find_filament_id_for_spool(spool.spool)
                 temp_spool = {}
                 temp_spool.update(spool.spool)
                 temp_spool["filament_id"] = best_filament_id
-            self._printers[spool.printer_id].send_ams_filament_information(spool.ams_id, spool.tray_id, temp_spool)
+            else:
+                temp_spool = spool.spool
+            print(f"Loading new spool information: {temp_spool}")
+            await self._printers[spool.printer_id].send_ams_filament_information(spool.ams_id, spool.tray_id, temp_spool)
             self._model.clear_spool_to_send()
 
     def record_rfid_read(self, spool):
@@ -158,7 +160,7 @@ class Controller:
             self._printers[id] = self.Printer(self._model, self, id)
             self._printers[id].set_config(printer)
         while True:
-            self.send_spool_if_ready()
+            await self.send_spool_if_ready()
             await asyncio.sleep_ms(100)
 
 controller = Controller()
