@@ -69,17 +69,22 @@ class RFIDReader:
         except Exception as e:
             print("Failed to process rfid payload: " + str(e))
             sys.print_exception(e)
+            await self._pn.reset()
             return None
 
     async def _task(self):
         rfid_busy = False
         start = time.ticks_ms()
         while True:
-            if rfid_busy:
-                rfid_busy = await self.is_present_async(500)
-            elif await self.is_present_async(30000):
-                spool = await self.read_tag_async()
-                if spool is not None:
-                    controller.record_rfid_read(spool)
-                    await self._positive_sound()
-                    rfid_busy = True
+            try:
+                if rfid_busy:
+                    rfid_busy = await self.is_present_async(500)
+                elif await self.is_present_async(30000):
+                    spool = await self.read_tag_async()
+                    if spool is not None:
+                        controller.record_rfid_read(spool)
+                        await self._positive_sound()
+                        rfid_busy = True
+            except Exception as e:
+                print("Unhandled exception in rfid reader task:")
+                sys.print_exception(e)
